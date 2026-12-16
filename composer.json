@@ -44,7 +44,7 @@
         "drupal/config_pages": "^2.15",
         "drupal/core": "^11",
         "drupal/core-composer-scaffold": "^11",
-        "drupal/core-project-message": "^11",
+        "drupal/core-project-message": "^12",
         "drupal/core-recommended": "^11",
         "drupal/crowdsec": "^1.1",
         "drupal/default_content": "^2.0@alpha",
