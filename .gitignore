@@ -76,3 +76,11 @@ playwright-report/
 blob-report/
 playwright/.cache/
 playwright/.auth/
+
+# Gander performance stack (opt-in local add-on, see README):
+# installed by "ddev add-on get tag1consulting/ddev-gander", never committed.
+/.ddev/config.gander.yaml
+/.ddev/docker-compose.gander.yaml
+/.ddev/gander-config/
+/.ddev/gander-dashboards/
+/.ddev/addon-metadata/ddev-gander/

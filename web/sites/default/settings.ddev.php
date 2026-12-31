@@ -143,3 +143,8 @@ require __DIR__ . '/../bot_trap_protection.php';
 
 // Disable CrowdSec's "whisper" locally. So one doesn't get blocked locally, or PHPUnit can work well.
 $config['crowdsec.settings']['plugins']['whisper']['enable'] = 0;
+
+// Allow hidden test modules (core's performance_test, used by the Gander
+// performance baseline test) to be discovered and installed locally.
+$settings['extension_discovery_scan_tests'] = TRUE;
+$settings['config_exclude_modules'][] = 'performance_test';

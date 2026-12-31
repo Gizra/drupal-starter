@@ -272,6 +272,19 @@ Javascript capabilities. See [`Drupal\Tests\server_general\ExistingSite\ServerGe
 for the test base, and [`Drupal\Tests\server_general\ExistingSite\ServerGeneralHomepageTest`](https://github.com/Gizra/drupal-starter/blob/aa3c204dc7ac279964a694c675c35062c7fbcd9f/web/modules/custom/server_general/tests/src/ExistingSite/ServerGeneralHomepageTest.php) for the
 example implementation.
 
+### Performance tests (Gander)
+
+[Gander](https://www.drupal.org/docs/develop/automated-testing/performance-tests) is Drupal core's performance testing framework. Tests extend `ServerGeneralPerformanceTestBase` and assert the front-end asset budget from Chrome's performance log, so regressions fail the build.
+
+    ddev phpunit --filter ServerGeneralHomepagePerformanceTest
+
+For traces and dashboards locally, install the [ddev-gander](https://github.com/tag1consulting/ddev-gander) add-on. Its files are gitignored, so the stack stays local and never runs on CI.
+
+    ddev add-on get tag1consulting/ddev-gander
+    ddev restart
+
+Run a performance test again, then explore the traces in Grafana at http://drupal-starter.ddev.site:3000/.
+
 ### Debugging
 
 For Selenium tests, use `takeScreenshot()` to save screenshots to `/web/sites/simpletest/screenshots`.
