@@ -6,7 +6,6 @@
  */
 
 $settings['container_yamls'][] = DRUPAL_ROOT . '/sites/default/services.yml';
-$settings['container_yamls'][] = DRUPAL_ROOT . '/sites/development.services.yml';
 
 $host = "db";
 $port = 3306;
@@ -29,6 +28,13 @@ $databases['default']['default'] = array(
 );
 
 // Migrate source database.
+// If you want to migrate from a database on a different DDEV project, set
+// the DDEV_MIGRATE_REMOTE_SOURCE environment variable on your
+// .ddev/config.local.yaml
+// See https://github.com/Gizra/drupal-starter/blob/d9a29f739e7a24a3598207bb51cf7fc01b1c495c/.ddev/config.local.yaml.example#L6
+// Furthermore, to allow connection between two DDEV projects, follow
+// instructions in the DDEV documentation:
+// https://docs.ddev.com/en/stable/users/usage/faq/#communicate-via-https
 $ddev_migrate_remote_source = getenv('DDEV_MIGRATE_REMOTE_SOURCE');
 if (!empty($ddev_migrate_remote_source) && gethostbyname($ddev_migrate_remote_source) !== $ddev_migrate_remote_source) {
   $databases['migrate']['default'] = [
@@ -61,6 +67,23 @@ $settings['trusted_host_patterns'] = ['.*'];
 // better performance.
 $settings['class_loader_auto_detect'] = FALSE;
 
+// Caching on during CI/tests, off during local dev.
+// Override in /web/sites/default/settings.local.php.
+$is_ci = defined('DTT_BASE_URL') || getenv('CI');
+$config['system.performance']['css']['preprocess'] = $is_ci;
+$config['system.performance']['js']['preprocess'] = $is_ci;
+if (!$is_ci) {
+  // Enable local development services.
+  $settings['container_yamls'][] = DRUPAL_ROOT . '/sites/development.services.yml';
+  // Disable the render cache.
+  $settings['cache']['bins']['render'] = 'cache.backend.null';
+  // Disable Internal Page Cache.
+  $settings['cache']['bins']['page'] = 'cache.backend.null';
+  // Disable Dynamic Page Cache.
+  $settings['cache']['bins']['dynamic_page_cache'] = 'cache.backend.null';
+}
+
+// Include /web/sites/default/settings.local.php if it exists.
 if (isset($app_root) && isset($site_path)) {
   if (file_exists($app_root . '/' . $site_path . '/settings.local.php')) {
     include $app_root . '/' . $site_path . '/settings.local.php';
@@ -91,8 +114,18 @@ $settings['cache']['default'] = 'cache.backend.redis';
 $settings['container_yamls'][] = 'modules/contrib/redis/redis.services.yml';
 $settings['container_yamls'][] = 'modules/contrib/redis/example.services.yml';
 
-//$config['system.performance']['css']['preprocess'] = FALSE;
-//$config['system.performance']['js']['preprocess'] = FALSE;
+// We use nginx but this error can confuse users.
+$settings['auto_create_htaccess'] = FALSE;
+
+/**
+ * State caching.
+ *
+ * State caching uses the cache collector pattern to cache all requested keys
+ * from the state API in a single cache entry, which can greatly reduce the
+ * amount of database queries. However, some sites may use state with a
+ * lot of dynamic keys which could result in a very large cache.
+ */
+$settings['state_cache'] = TRUE;
 
 // Excludes modules from configuration export, as they should not be enabled on
 // production.
@@ -105,3 +138,8 @@ $settings['config_exclude_modules'] = [
 if (file_exists(__DIR__ . '/settings.fast404.php')) {
   include __DIR__ . '/settings.fast404.php';
 }
+
+require __DIR__ . '/../bot_trap_protection.php';
+
+// Disable CrowdSec's "whisper" locally. So one doesn't get blocked locally, or PHPUnit can work well.
+$config['crowdsec.settings']['plugins']['whisper']['enable'] = 0;
