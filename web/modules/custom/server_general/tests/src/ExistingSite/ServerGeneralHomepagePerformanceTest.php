@@ -17,8 +17,16 @@ class ServerGeneralHomepagePerformanceTest extends ServerGeneralPerformanceTestB
       $this->drupalGet('<front>');
     }, 'frontPage');
 
-    $this->assertSame(32, $performance_data->getStylesheetCount());
-    $this->assertSame(19, $performance_data->getScriptCount());
+    // CI aggregates CSS/JS, local development serves individual files
+    // (see the $is_ci block in settings.ddev.php).
+    if (getenv('CI') === 'true') {
+      $this->assertSame(4, $performance_data->getStylesheetCount());
+      $this->assertSame(2, $performance_data->getScriptCount());
+    }
+    else {
+      $this->assertSame(32, $performance_data->getStylesheetCount());
+      $this->assertSame(19, $performance_data->getScriptCount());
+    }
   }
 
 }

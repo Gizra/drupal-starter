@@ -8,11 +8,10 @@ use Behat\Mink\Driver\DriverInterface;
 use Drupal\Tests\PerformanceTestTrait;
 
 /**
- * Base class for performance tests based on core's Gander framework.
+ * Base class for Gander performance tests.
  *
- * Collects front-end metrics (asset counts and sizes) from Chrome's
- * performance log. With the tag1consulting/ddev-gander add-on installed
- * (which sets OTEL_COLLECTOR), traces are also sent to Grafana Tempo.
+ * Collects metrics from Chrome's performance log; with the ddev-gander
+ * add-on installed (OTEL_COLLECTOR set), traces go to Grafana Tempo.
  */
 abstract class ServerGeneralPerformanceTestBase extends ServerGeneralSelenium2TestBase {
 
