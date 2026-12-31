@@ -7,10 +7,9 @@ namespace Drupal\Tests\server_general\Traits;
 use Drupal\Core\Cache\Cache;
 
 /**
- * Shared logic for Gander performance baseline tests.
+ * Shared Gander baseline logic, kept identical across Gizra projects.
  *
- * Measures pages cold and warm, writes a timestamped JSON report and prints
- * a summary table. Kept identical across Gizra projects; the test class
+ * Measures pages cold and warm, writes a JSON report; the test class
  * supplies the driver and the page list.
  */
 trait PerformanceBaselineTrait {
