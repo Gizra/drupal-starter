@@ -25,36 +25,46 @@ class ServerGeneralSelenium2TestBase extends ExistingSiteSelenium2DriverTestBase
    */
   protected function getDriverInstance(): DriverInterface {
     if (!isset($this->driver)) {
-      $hostname = getenv('DRUPAL_TEST_WEBDRIVER_HOSTNAME') ?: 'selenium-chrome';
-      $port = getenv('DRUPAL_TEST_WEBDRIVER_PORT') ?: '4444';
-
-      $args = [
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-        '--dns-prefetch-disable',
-        '--no-sandbox',
-      ];
-
-      if (getenv('CI') === 'true') {
-        // Locally Chrome draws on the Selenium container's virtual display, so
-        // the test run can be watched over noVNC. On CI nobody is watching, and
-        // headless is faster.
-        $args[] = '--headless';
-      }
-
-      $capabilities = [
-        'browserName' => 'chrome',
-        // Accept self-signed certificates in the local Selenium container.
-        // So calling https://drupal-starter.ddev.site:4443/
-        // wouldn't result in certificate errors.
-        'acceptInsecureCerts' => TRUE,
-        'goog:chromeOptions' => ['args' => $args],
-      ];
-
-      $url = "http://{$hostname}:{$port}";
-      $this->driver = new WebdriverClassicDriver('chrome', $capabilities, $url);
+      $this->driver = new WebdriverClassicDriver('chrome', $this->getDriverCapabilities(), $this->getWebDriverUrl());
     }
     return $this->driver;
+  }
+
+  /**
+   * Returns the WebDriver endpoint URL (the Selenium container).
+   */
+  protected function getWebDriverUrl(): string {
+    $hostname = getenv('DRUPAL_TEST_WEBDRIVER_HOSTNAME') ?: 'selenium-chrome';
+    $port = getenv('DRUPAL_TEST_WEBDRIVER_PORT') ?: '4444';
+    return "http://{$hostname}:{$port}";
+  }
+
+  /**
+   * Returns the Chrome capabilities; subclasses may add to them.
+   */
+  protected function getDriverCapabilities(): array {
+    $args = [
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+      '--dns-prefetch-disable',
+      '--no-sandbox',
+    ];
+
+    if (getenv('CI') === 'true') {
+      // Locally Chrome draws on the Selenium container's virtual display, so
+      // the test run can be watched over noVNC. On CI nobody is watching, and
+      // headless is faster.
+      $args[] = '--headless';
+    }
+
+    return [
+      'browserName' => 'chrome',
+      // Accept self-signed certificates in the local Selenium container.
+      // So calling https://drupal-starter.ddev.site:4443/
+      // wouldn't result in certificate errors.
+      'acceptInsecureCerts' => TRUE,
+      'goog:chromeOptions' => ['args' => $args],
+    ];
   }
 
   /**
